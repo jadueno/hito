@@ -25,6 +25,8 @@
 }
 
 html {
+  /* Sin la recarga propia del navegador al tirar hacia abajo: la app tiene la suya (PullToRefresh). */
+  overscroll-behavior-y: contain;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);

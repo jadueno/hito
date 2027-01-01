@@ -5,6 +5,7 @@ import { formatLongDate, todayIso } from "./domain/dates";
 import type { AreaColor, GoalInput } from "./domain/types";
 import { areaColors } from "./components/areaLook";
 import { Modal } from "./components/Modal";
+import { PullToRefresh } from "./components/PullToRefresh";
 import { BrandMark, Button } from "./components/ui";
 import { GoalForm } from "./features/goal/GoalForm";
 import { GoalScreen } from "./features/goal/GoalScreen";
@@ -61,6 +62,7 @@ function Goals({ onSignOut }: { onSignOut: () => void }) {
 
   return (
     <div className="flex min-h-dvh flex-col">
+      <PullToRefresh onRefresh={reload} />
       <header className="page flex items-center justify-between gap-4 py-4 sm:py-6">
         <a href="#/" aria-label="Hito, ir al año">
           <BrandMark />

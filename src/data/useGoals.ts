@@ -36,6 +36,10 @@ export function useGoals() {
 
   useEffect(() => {
     void reload();
+    // Al volver a la app (desde otra app o con el móvil bloqueado) se trae lo último, sin tener que cerrarla.
+    const onVisible = () => document.visibilityState === "visible" && void reload();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
   }, [reload]);
 
   const after = <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>

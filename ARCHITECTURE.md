@@ -52,6 +52,9 @@ e2e/                      Playwright contra API + Postgres de test reales
   Inter Tight muy gruesa y apretada, servida desde la propia app (Fontsource, versión fijada), sin Google
   Fonts. Se eligió entre cuatro direcciones dibujadas antes de programar. Nada que recuerde a las otras
   apps del portfolio (Rumbo es oscura y con Inter).
+- **Recargar desde el móvil**: instalada en la pantalla de inicio no hay recarga del navegador, así que la app
+  recarga al tirar hacia abajo desde arriba (`components/PullToRefresh.tsx`) y cada vez que se vuelve a ella
+  (`visibilitychange` en `useGoals`).
 
 ## API
 
