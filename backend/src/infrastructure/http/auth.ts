@@ -26,7 +26,8 @@ export function registerAuth(app: FastifyInstance, config: AuthConfig): void {
   // Mucho más estricto que el límite general: /login es lo único que se puede intentar sin sesión.
   app.post("/login", { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } }, async (request, reply) => {
     const { username, password } = (request.body ?? {}) as { username?: unknown; password?: unknown };
-    const userMatches = typeof username === "string" && username === config.username;
+    // Sin distinguir mayúsculas ni espacios: el móvil pone «Juan» con mayúscula al escribirlo.
+    const userMatches = typeof username === "string" && username.trim().toLowerCase() === config.username.toLowerCase();
     const passwordMatches =
       typeof password === "string" && verifyPassword(password, userMatches ? config.passwordHash : DECOY_HASH);
     if (!userMatches || !passwordMatches) {

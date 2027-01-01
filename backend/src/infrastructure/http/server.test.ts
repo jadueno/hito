@@ -48,6 +48,11 @@ describe("login", () => {
     expect(wrongUser.statusCode).toBe(401);
     expect(wrongPassword.json()).toEqual(wrongUser.json());
   });
+
+  it("el usuario vale con mayúscula o espacios, como lo escribe el móvil", async () => {
+    const res = await app.inject({ method: "POST", url: "/login", payload: { username: " Juan ", password: "una-contraseña-larga" } });
+    expect(res.statusCode).toBe(200);
+  });
 });
 
 describe("objetivos", () => {

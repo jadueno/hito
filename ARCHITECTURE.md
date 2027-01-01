@@ -72,6 +72,11 @@ Todas piden `Authorization: Bearer <token>` salvo `/health` y `/login`.
 Errores: 400 con el motivo si un dato no cumple las reglas, 404 si no existe, 401 sin sesión. Los errores
 internos se registran y salen como un mensaje genérico, sin detalles de la base de datos.
 
+## Icono
+
+El icono es el año en curso («27») sobre negro, en PNG dentro de `public/` (favicon, iPhone y manifest).
+Hay que rehacerlo cada enero con el año nuevo.
+
 ## Despliegue
 
 En el VPS, junto a las demás apps: la API es el servicio de systemd `hito-api` (usuario `app-hito`, Node 24,

@@ -50,7 +50,7 @@ export function LoginScreen({ onSignedIn }: { onSignedIn: () => void }) {
         </div>
         <form onSubmit={submit} className="flex max-w-sm flex-col gap-5">
           <Field label="Usuario">
-            <input className={inputClass} autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+            <input className={inputClass} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} required />
           </Field>
           <Field label="Contraseña">
             <input className={inputClass} type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
