@@ -1,0 +1,15 @@
+# Postgres local para desarrollo y tests. En producción Hito usa el Postgres del servidor.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: hito
+      POSTGRES_PASSWORD: hito
+      POSTGRES_DB: hito
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./backend/scripts/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+volumes:
+  db:

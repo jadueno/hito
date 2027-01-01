@@ -1,0 +1,64 @@
+import { useCallback, useEffect, useState } from "react";
+import type { Goal, GoalInput } from "../domain/types";
+import { request } from "./api";
+
+export interface GoalActions {
+  createGoal(input: GoalInput): Promise<Goal>;
+  updateGoal(id: string, input: GoalInput): Promise<void>;
+  removeGoal(id: string): Promise<void>;
+  addCheckIn(goalId: string, input: { date: string; value: number; note: string }): Promise<void>;
+  removeCheckIn(id: string): Promise<void>;
+  addTask(goalId: string, input: { title: string; dueDate: string | null }): Promise<void>;
+  setTaskDone(id: string, done: boolean): Promise<void>;
+  removeTask(id: string): Promise<void>;
+}
+
+/**
+ * Los objetivos y lo que se puede hacer con ellos. Tras cada cambio se vuelve a pedir la lista entera: son
+ * pocos objetivos de una sola persona, y así lo que se ve es siempre lo que hay guardado.
+ */
+export function useGoals() {
+  const [goals, setGoals] = useState<Goal[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const reload = useCallback(async () => {
+    try {
+      setGoals(await request<Goal[]>("/goals"));
+      setError(null);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, []);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  const after = <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      const result = await fn(...args);
+      await reload();
+      return result;
+    };
+
+  const actions: GoalActions = {
+    createGoal: after((input: GoalInput) => request<Goal>("/goals", { method: "POST", body: input })),
+    updateGoal: after(async (id: string, input: GoalInput) => {
+      await request(`/goals/${id}`, { method: "PUT", body: input });
+    }),
+    removeGoal: after((id: string) => request<void>(`/goals/${id}`, { method: "DELETE" })),
+    addCheckIn: after(async (goalId: string, input: { date: string; value: number; note: string }) => {
+      await request(`/goals/${goalId}/check-ins`, { method: "POST", body: input });
+    }),
+    removeCheckIn: after((id: string) => request<void>(`/check-ins/${id}`, { method: "DELETE" })),
+    addTask: after(async (goalId: string, input: { title: string; dueDate: string | null }) => {
+      await request(`/goals/${goalId}/tasks`, { method: "POST", body: input });
+    }),
+    setTaskDone: after(async (id: string, done: boolean) => {
+      await request(`/tasks/${id}`, { method: "PUT", body: { done } });
+    }),
+    removeTask: after((id: string) => request<void>(`/tasks/${id}`, { method: "DELETE" })),
+  };
+
+  return { goals, error, reload, actions };
+}

@@ -1,0 +1,11 @@
+node_modules
+dist
+*.local
+*.tsbuildinfo
+.env
+.DS_Store
+
+# Artefactos de Playwright
+test-results
+playwright-report
+playwright/.cache

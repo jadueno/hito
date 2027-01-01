@@ -1,0 +1,91 @@
+@import "@fontsource-variable/inter-tight/wght.css";
+@import "tailwindcss";
+
+/*
+ * Hito: bloques de color. Fondo blanco, tinta negra y cada área del año en su franja de color (cobalto,
+ * volt, naranja, negro). Una sola familia, Inter Tight, muy gruesa y apretada para cifras y títulos.
+ */
+:root {
+  --bg: #ffffff;
+  --ink: #0a0a0a;
+  --ink-2: #3b3c42;
+  --ink-3: #5b5e66;
+  --line: #0a0a0a;
+  --line-soft: #ececef;
+  --placeholder: #8a8d94;
+  --cobalt: #2d3bf0;
+  --volt: #d4f53c;
+  --hot: #ff5a26;
+  /* Naranja oscuro para texto sobre blanco: el naranja de las franjas no llega a AA. */
+  --hot-text: #b42d08;
+  --font: "Inter Tight Variable", "Helvetica Neue", Arial, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+}
+
+::selection {
+  background: var(--volt);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Cifras y titulares: negrísima y apretada. */
+  .display {
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    font-variant-numeric: tabular-nums;
+  }
+  .headline {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  /* Etiquetas pequeñas: áreas, estados, fechas. */
+  .label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  /* Contenido centrado con los márgenes de la página; las franjas de color van de lado a lado. */
+  .page {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .page {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .page {
+      padding-inline: 4rem;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
