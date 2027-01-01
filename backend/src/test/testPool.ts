@@ -15,5 +15,5 @@ export function createTestPool(): Pool {
 }
 
 export async function resetDatabase(pool: Pool): Promise<void> {
-  await pool.query("truncate table goals cascade");
+  await pool.query("truncate table goals, area_colors cascade");
 }

@@ -44,8 +44,9 @@ e2e/                      Playwright contra API + Postgres de test reales
   router: una sola gráfica y dos pantallas no justifican dependencias. Dependencias fijadas a versión
   exacta; Dependabot solo propone versiones con 14 días publicadas.
 - **Aspecto propio, bloques de color**: fondo blanco y cada área del año en una franja de lado a lado
-  con su color, por orden de aparición: cobalto `#2d3bf0`, volt `#d4f53c`, naranja `#ff5a26` y negro (a
-  partir de la quinta se repiten, `components/areaLook.ts`). Dentro de la franja, los objetivos van en
+  con su color. Cada área elige el suyo al crear o editar un objetivo (tabla `area_colors`) entre azul
+  `#2d3bf0`, lima `#d4f53c`, naranja `#ff5a26`, negro, rojo `#d61f2c` y verde `#16a34a`; la que no ha
+  elegido toma el primero libre (`components/areaLook.ts`). Dentro de la franja, los objetivos van en
   columnas separadas por rayas finas, con la cifra enorme. La etiqueta de estado va rellena si va bien y
   solo con borde si no. Sobre blanco, el naranja de texto es `#b42d08` para llegar a AA. Una sola familia,
   Inter Tight muy gruesa y apretada, servida desde la propia app (Fontsource, versión fijada), sin Google
@@ -68,6 +69,8 @@ Todas piden `Authorization: Bearer <token>` salvo `/health` y `/login`.
 | POST | `/goals/:id/tasks` | Añade una tarea `{ title, dueDate }` |
 | PUT | `/tasks/:id` | Marca o desmarca `{ done }` |
 | DELETE | `/tasks/:id` | Borra una tarea |
+| GET | `/areas` | Color elegido de cada área `[{ area, color }]` |
+| PUT | `/areas/:area` | Elige el color de un área `{ color }` |
 
 Errores: 400 con el motivo si un dato no cumple las reglas, 404 si no existe, 401 sin sesión. Los errores
 internos se registran y salen como un mensaje genérico, sin detalles de la base de datos.

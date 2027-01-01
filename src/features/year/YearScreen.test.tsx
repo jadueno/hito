@@ -1,4 +1,5 @@
 import { render, screen, within } from "@testing-library/react";
+import { areaColors } from "../../components/areaLook";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Goal } from "../../domain/types";
@@ -24,7 +25,7 @@ const goals: Goal[] = [
 
 function renderYear(list: Goal[] = goals) {
   const handlers = { onYear: vi.fn(), onOpen: vi.fn(), onNew: vi.fn() };
-  render(<YearScreen goals={list} areas={[...new Set(list.map((g) => g.area))]} year={2027} years={[2026, 2027]} today="2027-04-01" {...handlers} />);
+  render(<YearScreen goals={list} areas={[...new Set(list.map((g) => g.area))]} colors={areaColors([...new Set(list.map((g) => g.area))], [])} year={2027} years={[2026, 2027]} today="2027-04-01" {...handlers} />);
   return handlers;
 }
 

@@ -3,7 +3,7 @@
 
 /*
  * Hito: bloques de color. Fondo blanco, tinta negra y cada área del año en su franja de color (cobalto,
- * volt, naranja, negro). Una sola familia, Inter Tight, muy gruesa y apretada para cifras y títulos.
+ * volt, naranja, negro, rojo, verde; cada área elige el suyo). Una sola familia, Inter Tight, muy gruesa y apretada para cifras y títulos.
  */
 :root {
   --bg: #ffffff;
@@ -16,6 +16,8 @@
   --cobalt: #2d3bf0;
   --volt: #d4f53c;
   --hot: #ff5a26;
+  --red: #d61f2c;
+  --green: #16a34a;
   /* Naranja oscuro para texto sobre blanco: el naranja de las franjas no llega a AA. */
   --hot-text: #b42d08;
   --font: "Inter Tight Variable", "Helvetica Neue", Arial, system-ui, sans-serif;

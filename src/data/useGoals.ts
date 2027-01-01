@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { Goal, GoalInput } from "../domain/types";
+import type { AreaColor, AreaColorSetting, Goal, GoalInput } from "../domain/types";
 import { request } from "./api";
 
 export interface GoalActions {
@@ -11,19 +11,23 @@ export interface GoalActions {
   addTask(goalId: string, input: { title: string; dueDate: string | null }): Promise<void>;
   setTaskDone(id: string, done: boolean): Promise<void>;
   removeTask(id: string): Promise<void>;
+  setAreaColor(area: string, color: AreaColor): Promise<void>;
 }
 
 /**
- * Los objetivos y lo que se puede hacer con ellos. Tras cada cambio se vuelve a pedir la lista entera: son
+ * Los objetivos, el color de cada área y lo que se puede hacer con ellos. Tras cada cambio se vuelve a pedir la lista entera: son
  * pocos objetivos de una sola persona, y así lo que se ve es siempre lo que hay guardado.
  */
 export function useGoals() {
   const [goals, setGoals] = useState<Goal[] | null>(null);
+  const [colorSettings, setColorSettings] = useState<AreaColorSetting[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     try {
-      setGoals(await request<Goal[]>("/goals"));
+      const [list, colors] = await Promise.all([request<Goal[]>("/goals"), request<AreaColorSetting[]>("/areas")]);
+      setColorSettings(colors);
+      setGoals(list);
       setError(null);
     } catch (e) {
       setError((e as Error).message);
@@ -58,7 +62,10 @@ export function useGoals() {
       await request(`/tasks/${id}`, { method: "PUT", body: { done } });
     }),
     removeTask: after((id: string) => request<void>(`/tasks/${id}`, { method: "DELETE" })),
+    setAreaColor: after(async (area: string, color: AreaColor) => {
+      await request(`/areas/${encodeURIComponent(area)}`, { method: "PUT", body: { color } });
+    }),
   };
 
-  return { goals, error, reload, actions };
+  return { goals, colorSettings, error, reload, actions };
 }

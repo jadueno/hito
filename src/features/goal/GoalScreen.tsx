@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Goal, GoalInput } from "../../domain/types";
+import type { AreaColor, Goal, GoalInput } from "../../domain/types";
 import type { GoalActions } from "../../data/useGoals";
 import { areaLook } from "../../components/areaLook";
 import { Modal } from "../../components/Modal";
@@ -14,20 +14,22 @@ import { TaskPanel } from "./TaskPanel";
 interface Props {
   goal: Goal;
   areas: string[];
+  colors: Record<string, AreaColor>;
   today: string;
   actions: GoalActions;
   onBack: () => void;
 }
 
 /** Un objetivo a fondo: su franja de color, la gráfica del plan y, debajo, hitos, apuntes y tareas. */
-export function GoalScreen({ goal, areas, today, actions, onBack }: Props) {
+export function GoalScreen({ goal, areas, colors, today, actions, onBack }: Props) {
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const look = areaLook(goal.area, areas);
+  const look = areaLook(colors[goal.area]);
   const metric = goal.metric;
 
-  async function save(input: GoalInput) {
+  async function save(input: GoalInput, color: AreaColor) {
     await actions.updateGoal(goal.id, input);
+    if (colors[input.area] !== color) await actions.setAreaColor(input.area, color);
     setEditing(false);
   }
 
@@ -66,7 +68,7 @@ export function GoalScreen({ goal, areas, today, actions, onBack }: Props) {
 
       {editing && (
         <Modal title="Editar objetivo" onClose={() => setEditing(false)}>
-          <GoalForm initial={goal} areas={areas} onSubmit={save} onCancel={() => setEditing(false)} />
+          <GoalForm initial={goal} areas={areas} colors={colors} onSubmit={save} onCancel={() => setEditing(false)} />
         </Modal>
       )}
       {deleting && (

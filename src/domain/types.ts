@@ -49,3 +49,12 @@ export interface GoalInput {
   metric: Metric | null;
   milestones: { dueDate: IsoDate; targetValue: number }[];
 }
+
+/** Mismos colores que la API (backend/src/domain/types.ts). */
+export const AREA_COLORS = ["azul", "lima", "naranja", "negro", "rojo", "verde"] as const;
+export type AreaColor = (typeof AREA_COLORS)[number];
+
+export interface AreaColorSetting {
+  area: string;
+  color: AreaColor;
+}

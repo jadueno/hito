@@ -1,4 +1,4 @@
-import type { CheckInInput, GoalInput, IsoDate, TaskInput } from "./types.js";
+import { AREA_COLORS, type AreaColor, type AreaColorSetting, type CheckInInput, type GoalInput, type IsoDate, type TaskInput } from "./types.js";
 
 /** Un dato que no cumple las reglas del dominio. Su mensaje se enseña tal cual a quien lo escribió. */
 export class ValidationError extends Error {}
@@ -95,4 +95,11 @@ export function parseTaskInput(raw: unknown): TaskInput {
   const body = (raw ?? {}) as Record<string, unknown>;
   const dueDate = body.dueDate === null || body.dueDate === undefined || body.dueDate === "" ? null : date(body.dueDate, "La fecha");
   return { title: text(body.title, "La tarea", { max: 200 }), dueDate };
+}
+
+/** El área se escribe igual que en los objetivos (recortada) y el color tiene que ser uno de la paleta. */
+export function parseAreaColor(area: unknown, raw: unknown): AreaColorSetting {
+  const color = ((raw ?? {}) as Record<string, unknown>).color;
+  if (!AREA_COLORS.includes(color as AreaColor)) throw new ValidationError(`El color tiene que ser uno de estos: ${AREA_COLORS.join(", ")}`);
+  return { area: text(area, "El área", { max: 40 }), color: color as AreaColor };
 }

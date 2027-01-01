@@ -1,4 +1,4 @@
-import type { CheckIn, CheckInInput, Goal, GoalInput, Task, TaskInput } from "./types.js";
+import type { AreaColorSetting, CheckIn, CheckInInput, Goal, GoalInput, Task, TaskInput } from "./types.js";
 
 /** Dónde viven los objetivos. Hay una sola persona usando la app, así que no hay dueño por fila. */
 export interface GoalRepository {
@@ -16,4 +16,11 @@ export interface GoalRepository {
   addTask(goalId: string, input: TaskInput): Promise<Task | null>;
   setTaskDone(id: string, done: boolean): Promise<Task | null>;
   removeTask(id: string): Promise<boolean>;
+}
+
+/** El color elegido para cada área. */
+export interface AreaRepository {
+  listColors(): Promise<AreaColorSetting[]>;
+  /** Crea o cambia el color de un área. */
+  setColor(setting: AreaColorSetting): Promise<AreaColorSetting>;
 }

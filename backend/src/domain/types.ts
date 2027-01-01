@@ -68,3 +68,13 @@ export interface TaskInput {
   title: string;
   dueDate: IsoDate | null;
 }
+
+/** Los colores que puede tener la franja de un área. Los nombres son los que ve la persona. */
+export const AREA_COLORS = ["azul", "lima", "naranja", "negro", "rojo", "verde"] as const;
+export type AreaColor = (typeof AREA_COLORS)[number];
+
+/** El color elegido para un área. Las áreas sin color elegido toman uno libre al dibujarse. */
+export interface AreaColorSetting {
+  area: string;
+  color: AreaColor;
+}

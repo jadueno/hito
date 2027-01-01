@@ -2,8 +2,10 @@ import Fastify, { type FastifyError } from "fastify";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
+import type { AreaService } from "../../application/areas.js";
 import { NotFoundError, type GoalService } from "../../application/goals.js";
 import { ValidationError } from "../../domain/rules.js";
+import { registerAreaRoutes } from "./areaRoutes.js";
 import { registerAuth, type AuthConfig } from "./auth.js";
 import { isAllowedOrigin } from "./corsOrigin.js";
 import { registerGoalRoutes } from "./goalRoutes.js";
@@ -15,7 +17,12 @@ export interface ServerOptions {
   rateLimits?: boolean;
 }
 
-export async function buildServer(goals: GoalService, options: ServerOptions) {
+export interface Services {
+  goals: GoalService;
+  areas: AreaService;
+}
+
+export async function buildServer({ goals, areas }: Services, options: ServerOptions) {
   const app = Fastify({ logger: options.logger ?? true, bodyLimit: 64 * 1024 });
   // La API solo devuelve JSON: una CSP (pensada para páginas) no aporta nada aquí.
   await app.register(helmet, { contentSecurityPolicy: false });
@@ -38,5 +45,6 @@ export async function buildServer(goals: GoalService, options: ServerOptions) {
   app.get("/health", async () => ({ status: "ok" }));
   registerAuth(app, options.auth);
   registerGoalRoutes(app, goals);
+  registerAreaRoutes(app, areas);
   return app;
 }

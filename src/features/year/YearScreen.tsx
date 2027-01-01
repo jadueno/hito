@@ -1,6 +1,6 @@
 import { formatPercent } from "../../domain/format";
 import { goalsOfYear, status, yearProgress } from "../../domain/progress";
-import type { Goal } from "../../domain/types";
+import type { AreaColor, Goal } from "../../domain/types";
 import { areaLook } from "../../components/areaLook";
 import { Button } from "../../components/ui";
 import { GoalCard } from "./GoalCard";
@@ -10,6 +10,7 @@ import { yearSummary } from "./yearSummary";
 interface Props {
   goals: Goal[];
   areas: string[];
+  colors: Record<string, AreaColor>;
   year: number;
   years: number[];
   today: string;
@@ -19,7 +20,7 @@ interface Props {
 }
 
 /** La pantalla principal: el año en grande, una frase con cómo va, y cada área en su franja de color. */
-export function YearScreen({ goals, areas, year, years, today, onYear, onOpen, onNew }: Props) {
+export function YearScreen({ goals, areas, colors, year, years, today, onYear, onOpen, onNew }: Props) {
   const ofYear = goalsOfYear(goals, year);
   const inYear = today.startsWith(String(year));
   const elapsed = inYear ? yearProgress(today) : today > `${year}-12-31` ? 1 : 0;
@@ -64,7 +65,7 @@ export function YearScreen({ goals, areas, year, years, today, onYear, onOpen, o
         </section>
       ) : (
         yearAreas.map((area, a) => {
-          const look = areaLook(area, areas);
+          const look = areaLook(colors[area]);
           const list = ofYear.filter((g) => g.area === area);
           return (
             <section key={area} aria-labelledby={`area-${a}`} style={{ background: look.bg, color: look.fg }}>

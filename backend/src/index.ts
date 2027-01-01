@@ -1,6 +1,8 @@
 import "./infrastructure/loadEnv.js";
+import { createAreaService } from "./application/areas.js";
 import { createGoalService } from "./application/goals.js";
 import { pool } from "./infrastructure/db/pool.js";
+import { createAreaRepository } from "./infrastructure/db/repositories/areaRepository.js";
 import { createGoalRepository } from "./infrastructure/db/repositories/goalRepository.js";
 import { buildServer } from "./infrastructure/http/server.js";
 
@@ -15,7 +17,8 @@ if (process.env.SESSION_SECRET!.length < 32) {
   process.exit(1);
 }
 
-const app = await buildServer(createGoalService(createGoalRepository(pool)), {
+const services = { goals: createGoalService(createGoalRepository(pool)), areas: createAreaService(createAreaRepository(pool)) };
+const app = await buildServer(services, {
   auth: {
     username: process.env.LOGIN_USERNAME!,
     passwordHash: process.env.LOGIN_PASSWORD_HASH!,

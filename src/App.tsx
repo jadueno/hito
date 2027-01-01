@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { session, setUnauthorizedHandler } from "./data/api";
 import { useGoals } from "./data/useGoals";
 import { formatLongDate, todayIso } from "./domain/dates";
-import type { GoalInput } from "./domain/types";
+import type { AreaColor, GoalInput } from "./domain/types";
+import { areaColors } from "./components/areaLook";
 import { Modal } from "./components/Modal";
 import { BrandMark, Button } from "./components/ui";
 import { GoalForm } from "./features/goal/GoalForm";
@@ -36,7 +37,7 @@ export function App() {
 }
 
 function Goals({ onSignOut }: { onSignOut: () => void }) {
-  const { goals, error, reload, actions } = useGoals();
+  const { goals, colorSettings, error, reload, actions } = useGoals();
   const [path, go] = useHashRoute();
   const [creating, setCreating] = useState(false);
   const today = todayIso();
@@ -48,10 +49,12 @@ function Goals({ onSignOut }: { onSignOut: () => void }) {
   const goalId = path.startsWith("/objetivo/") ? path.slice("/objetivo/".length) : null;
   const goal = goalId && goals ? goals.find((g) => g.id === goalId) : undefined;
   const areas = [...new Set((goals ?? []).map((g) => g.area))];
+  const colors = areaColors(areas, colorSettings);
   const years = [...new Set([thisYear, ...(goals ?? []).flatMap((g) => [Number(g.startDate.slice(0, 4)), Number(g.deadline.slice(0, 4))])])].sort();
 
-  async function create(input: GoalInput) {
+  async function create(input: GoalInput, color: AreaColor) {
     const created = await actions.createGoal(input);
+    if (colors[input.area] !== color) await actions.setAreaColor(input.area, color);
     setCreating(false);
     go(`/objetivo/${created.id}`);
   }
@@ -90,15 +93,15 @@ function Goals({ onSignOut }: { onSignOut: () => void }) {
             </Button>
           </div>
         ) : goal ? (
-          <GoalScreen goal={goal} areas={areas} today={today} actions={actions} onBack={() => go("/")} />
+          <GoalScreen goal={goal} areas={areas} colors={colors} today={today} actions={actions} onBack={() => go("/")} />
         ) : (
-          <YearScreen goals={goals} areas={areas} year={year} years={years} today={today} onYear={setYear} onOpen={(id) => go(`/objetivo/${id}`)} onNew={() => setCreating(true)} />
+          <YearScreen goals={goals} areas={areas} colors={colors} year={year} years={years} today={today} onYear={setYear} onOpen={(id) => go(`/objetivo/${id}`)} onNew={() => setCreating(true)} />
         )}
       </main>
 
       {creating && (
         <Modal title="Nuevo objetivo" onClose={() => setCreating(false)}>
-          <GoalForm areas={areas} onSubmit={create} onCancel={() => setCreating(false)} />
+          <GoalForm areas={areas} colors={colors} onSubmit={create} onCancel={() => setCreating(false)} />
         </Modal>
       )}
     </div>

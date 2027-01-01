@@ -1,7 +1,9 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
+import { createAreaService } from "../../application/areas.js";
 import { createGoalService } from "../../application/goals.js";
 import { createTestPool, resetDatabase } from "../../test/testPool.js";
+import { createAreaRepository } from "../db/repositories/areaRepository.js";
 import { createGoalRepository } from "../db/repositories/goalRepository.js";
 import { hashPassword } from "./passwordHash.js";
 import { buildServer } from "./server.js";
@@ -21,7 +23,7 @@ const goal = {
 };
 
 beforeAll(async () => {
-  app = await buildServer(createGoalService(createGoalRepository(pool)), {
+  app = await buildServer({ goals: createGoalService(createGoalRepository(pool)), areas: createAreaService(createAreaRepository(pool)) }, {
     logger: false,
     rateLimits: false,
     auth: { username: "juan", passwordHash: hashPassword("una-contraseña-larga"), sessionSecret: "s".repeat(32) },
@@ -52,6 +54,25 @@ describe("login", () => {
   it("el usuario vale con mayúscula o espacios, como lo escribe el móvil", async () => {
     const res = await app.inject({ method: "POST", url: "/login", payload: { username: " Juan ", password: "una-contraseña-larga" } });
     expect(res.statusCode).toBe(200);
+  });
+});
+
+describe("colores de las áreas", () => {
+  it("guarda el color de un área y lo cambia", async () => {
+    const put = (color: string) => app.inject({ method: "PUT", url: "/areas/Trazo", headers: auth, payload: { color } });
+    expect((await put("rojo")).json()).toEqual({ area: "Trazo", color: "rojo" });
+    await put("verde");
+    expect((await app.inject({ url: "/areas", headers: auth })).json()).toEqual([{ area: "Trazo", color: "verde" }]);
+  });
+
+  it("rechaza un color fuera de la paleta", async () => {
+    const res = await app.inject({ method: "PUT", url: "/areas/Trazo", headers: auth, payload: { color: "#ff0000" } });
+    expect(res.statusCode).toBe(400);
+  });
+
+  it("sin sesión no deja verlos ni cambiarlos", async () => {
+    expect((await app.inject({ url: "/areas" })).statusCode).toBe(401);
+    expect((await app.inject({ method: "PUT", url: "/areas/Trazo", payload: { color: "rojo" } })).statusCode).toBe(401);
   });
 });
 
