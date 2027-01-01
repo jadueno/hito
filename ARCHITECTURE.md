@@ -45,7 +45,7 @@ e2e/                      Playwright contra API + Postgres de test reales
   exacta; Dependabot solo propone versiones con 14 días publicadas.
 - **Aspecto propio, bloques de color**: fondo blanco y cada área del año en una franja de lado a lado
   con su color. Cada área elige el suyo al crear o editar un objetivo (tabla `area_colors`) entre azul
-  `#2d3bf0`, lima `#d4f53c`, naranja `#ff5a26`, negro, rojo `#d61f2c` y verde `#16a34a`; la que no ha
+  `#2d3bf0`, lima `#d6ff3f` (el de Hybrid Daily), naranja `#ff5a26`, negro, rojo `#d7263d` (el de Trazo Imperfecto) y verde `#16a34a`; la que no ha
   elegido toma el primero libre (`components/areaLook.ts`). Dentro de la franja, los objetivos van en
   columnas separadas por rayas finas, con la cifra enorme. La etiqueta de estado va rellena si va bien y
   solo con borde si no. Sobre blanco, el naranja de texto es `#b42d08` para llegar a AA. Una sola familia,

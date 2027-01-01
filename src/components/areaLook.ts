@@ -16,10 +16,10 @@ const ON_LIGHT = { fg: "var(--ink)", rule: "rgba(10,10,10,0.3)", track: "rgba(10
 
 const LOOKS: Record<AreaColor, AreaLook> = {
   azul: { bg: "var(--cobalt)", ...ON_DARK, chart: "var(--cobalt)", fill: "rgba(45,59,240,0.12)" },
-  lima: { bg: "var(--volt)", ...ON_LIGHT, chart: "var(--ink)", fill: "rgba(212,245,60,0.5)" },
+  lima: { bg: "var(--volt)", ...ON_LIGHT, chart: "var(--ink)", fill: "rgba(214,255,63,0.5)" },
   naranja: { bg: "var(--hot)", ...ON_LIGHT, chart: "var(--hot-text)", fill: "rgba(255,90,38,0.16)" },
   negro: { bg: "var(--ink)", ...ON_DARK, rule: "rgba(255,255,255,0.3)", track: "rgba(255,255,255,0.2)", chart: "var(--ink)", fill: "rgba(10,10,10,0.08)" },
-  rojo: { bg: "var(--red)", ...ON_DARK, chart: "var(--red)", fill: "rgba(214,31,44,0.12)" },
+  rojo: { bg: "var(--red)", ...ON_DARK, chart: "var(--red)", fill: "rgba(215,38,61,0.12)" },
   verde: { bg: "var(--green)", ...ON_LIGHT, chart: "#15803d", fill: "rgba(22,163,74,0.14)" },
 };
 
