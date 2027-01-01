@@ -71,3 +71,12 @@ Todas piden `Authorization: Bearer <token>` salvo `/health` y `/login`.
 
 Errores: 400 con el motivo si un dato no cumple las reglas, 404 si no existe, 401 sin sesión. Los errores
 internos se registran y salen como un mensaje genérico, sin detalles de la base de datos.
+
+## Despliegue
+
+En el VPS, junto a las demás apps: la API es el servicio de systemd `hito-api` (usuario `app-hito`, Node 24,
+`127.0.0.1:3014`) y nginx sirve `dist/` en hito.jadueno.com con `/api/` hacia la API.
+`.github/workflows/deploy.yml` despliega solo cuando CI termina en verde en `main`: entra por Tailscale y
+llama por SSH a `deploy-hito.sh` con el commit que probó CI. La clave de ese SSH solo puede ejecutar ese
+script. El script compila web y API, aplica las migraciones y reinicia el servicio. Copia diaria de la base
+a las 4:40, con 14 días de retención.

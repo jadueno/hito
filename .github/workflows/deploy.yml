@@ -1,0 +1,59 @@
+name: Deploy
+
+# Se dispara solo cuando el workflow "CI" (ci.yml) termina en verde sobre main —
+# nunca directamente en cada push, para no desplegar un commit que rompe algo.
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+
+# Un despliegue cada vez; si llega otro, espera (el servidor, además, nunca vuelve a un commit más viejo).
+concurrency:
+  group: deploy-hito
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy a hito.jadueno.com
+    runs-on: ubuntu-latest
+    # Solo lo que CI probó en verde por un push a main de este repositorio (no una PR de un fork con su rama «main»).
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    permissions:
+      contents: read
+      id-token: write # OIDC: GitHub demuestra a Tailscale quién es, sin claves guardadas en el repo
+    steps:
+      - name: Entrar en la red privada (Tailscale)
+        # El SSH del VPS solo escucha dentro de Tailscale. La política de la red deja a
+        # tag:ci llegar al puerto 22 del VPS y a nada más.
+        uses: tailscale/github-action@d1b6cd204f8dceda5b3eaad7f1f767be390056cd # v4.2.0
+        with:
+          oauth-client-id: ${{ secrets.TS_OIDC_CLIENT_ID }}
+          audience: ${{ secrets.TS_OIDC_AUDIENCE }}
+          tags: tag:ci
+
+      - name: Desplegar vía SSH
+        env:
+          # El commit exacto que probó CI: el servidor despliega ese, no «lo último de main».
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          # Huella pública del VPS, fijada de antemano (no es secreta): evita
+          # confiar a ciegas en la clave del host la primera vez que se conecta.
+          cat >> ~/.ssh/known_hosts <<'KNOWN_HOSTS'
+          141.227.189.84 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMpxAaHLuayvRR3nc1dlKxU2uVVauInk6XRz8wqwdlu7
+          KNOWN_HOSTS
+          # La clave usada aquí solo puede ejecutar /home/ubuntu/deploy-hito.sh en
+          # el VPS (forced command en authorized_keys): no puede correr nada más.
+          # HostKeyAlias: DEPLOY_HOST es la IP de Tailscale, pero la huella fijada arriba va con la IP pública.
+          ssh -i ~/.ssh/deploy_key -o HostKeyAlias=141.227.189.84 -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "deploy $DEPLOY_SHA"
